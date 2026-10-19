@@ -205,7 +205,7 @@ export default function ProjectView() {
             )}
           </p>
         </div>
-        <div className="ml-auto flex flex-wrap items-center gap-2">
+        <div className="grid w-full grid-cols-2 gap-2 sm:ml-auto sm:flex sm:w-auto sm:flex-wrap sm:items-center">
           <Link to={`/projects/${id}/timeline`} className="btn-ghost">
             Timeline
           </Link>
@@ -225,7 +225,7 @@ export default function ProjectView() {
           <button
             onClick={runAudit}
             disabled={Boolean(runningAuditId) || project.files.length === 0}
-            className="btn-primary"
+            className="btn-primary col-span-2 sm:col-span-1"
             title={project.files.length === 0 ? 'Add files first' : 'Queue an audit'}
           >
             Run audit

@@ -38,6 +38,7 @@ function AuditTooltip({ active, payload, label }) {
 
 // Line chart of overallScore + debtScore across completed audits.
 export default function DebtChart({ audits, height = 320 }) {
+  const compact = typeof window !== 'undefined' && window.innerWidth < 640;
   const data = audits
     .filter((a) => a.status === 'completed')
     .map((a) => ({
@@ -47,11 +48,7 @@ export default function DebtChart({ audits, height = 320 }) {
           month: 'short',
           day: 'numeric',
         }) +
-        ' ' +
-        new Date(a.completedAt || a.createdAt).toLocaleTimeString(undefined, {
-          hour: '2-digit',
-          minute: '2-digit',
-        }),
+        '',
     }));
 
   if (data.length === 0) {
@@ -63,11 +60,11 @@ export default function DebtChart({ audits, height = 320 }) {
   }
 
   return (
-    <div style={{ height }}>
+    <div style={{ height: compact ? 240 : height }}>
       <ResponsiveContainer width="100%" height="100%">
-        <LineChart data={data} margin={{ top: 10, right: 20, bottom: 5, left: -15 }}>
+        <LineChart data={data} margin={{ top: 10, right: compact ? 10 : 20, bottom: 5, left: -15 }}>
           <CartesianGrid stroke="#1f2431" strokeDasharray="3 3" />
-          <XAxis dataKey="label" tick={{ fill: '#7d8494', fontSize: 11, fontFamily: 'IBM Plex Mono' }} stroke="#2c3345" />
+          <XAxis dataKey="label" minTickGap={28} tick={{ fill: '#7d8494', fontSize: 11, fontFamily: 'IBM Plex Mono' }} stroke="#2c3345" />
           <YAxis domain={[0, 100]} tick={{ fill: '#7d8494', fontSize: 11, fontFamily: 'IBM Plex Mono' }} stroke="#2c3345" />
           <Tooltip content={<AuditTooltip />} />
           <Legend wrapperStyle={{ fontSize: 12, color: '#b6bcc9' }} />
