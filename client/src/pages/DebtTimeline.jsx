@@ -44,7 +44,55 @@ export default function DebtTimeline() {
           <h2 className="text-sm font-semibold text-snow">Audit history</h2>
           <span className="font-mono text-[11px] text-fog">{audits.length} runs</span>
         </div>
-        <div className="overflow-x-auto">
+        <ul className="divide-y divide-edge/70 md:hidden">
+          {audits
+            .slice()
+            .reverse()
+            .map((a) => {
+              const band = scoreBand(a.overallScore);
+              return (
+                <li key={a.id} className="flex items-center gap-3 px-4 py-3">
+                  <span
+                    className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full border font-mono text-sm font-semibold ${band.text} ${band.bg}`}
+                    style={{ borderColor: band.hex + '66' }}
+                  >
+                    {a.overallScore != null ? Math.round(a.overallScore) : '—'}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm text-snow">
+                      {timeAgo(a.completedAt || a.createdAt)}
+                      <span
+                        className={`ml-2 font-mono text-xs ${
+                          a.status === 'completed'
+                            ? 'text-emerald-400'
+                            : a.status === 'failed'
+                              ? 'text-red-400'
+                              : 'text-amber-400'
+                        }`}
+                      >
+                        {a.status}
+                      </span>
+                    </p>
+                    <p className="truncate font-mono text-xs text-fog">
+                      debt {a.debtScore != null ? Math.round(a.debtScore) : '—'}
+                      {a.status === 'completed' ? ` · ${a.totalIssues} issues (${a.criticalCount} crit)` : ''}
+                      {' · '}
+                      {a.incremental ? 'incremental' : 'full'}
+                    </p>
+                  </div>
+                  {a.status === 'completed' && (
+                    <Link
+                      to={`/audits/${a.id}`}
+                      className="flex min-h-[44px] items-center px-2 text-xs font-medium text-volt-400"
+                    >
+                      View
+                    </Link>
+                  )}
+                </li>
+              );
+            })}
+        </ul>
+        <div className="hidden overflow-x-auto md:block">
           <table className="w-full text-left text-sm">
             <thead>
               <tr>

@@ -16,6 +16,21 @@ export const SEVERITY_STYLES = {
   low: 'text-fog border-edge-bright bg-ink-800/60',
 };
 
+// Severity carries a glyph + label as well as a hue, so it never relies on color alone.
+export const SEVERITY_META = {
+  critical: { label: 'Critical', glyph: '●', bar: 'bg-red-500', hint: 'Fix before shipping' },
+  high: { label: 'High', glyph: '▲', bar: 'bg-orange-400', hint: 'Fix soon' },
+  medium: { label: 'Medium', glyph: '◆', bar: 'bg-amber-300', hint: 'Plan a fix' },
+  low: { label: 'Low', glyph: '○', bar: 'bg-slate-500', hint: 'Nice to have' },
+};
+
+export const SCORE_BANDS = [
+  { name: 'poor', range: '0–40', hex: '#f4564e', hint: 'Needs urgent work' },
+  { name: 'fair', range: '41–70', hex: '#f5a623', hint: 'Room to improve' },
+  { name: 'good', range: '71–85', hex: '#4d9fff', hint: 'Solid' },
+  { name: 'great', range: '86–100', hex: '#3ddc84', hint: 'Excellent' },
+];
+
 export function timeAgo(dateish) {
   if (!dateish) return 'never';
   const seconds = Math.floor((Date.now() - new Date(dateish).getTime()) / 1000);

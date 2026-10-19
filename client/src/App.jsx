@@ -22,11 +22,11 @@ function Shell({ children }) {
   return (
     <div className="min-h-screen">
       <header className="sticky top-0 z-40 border-b border-edge bg-ink-950/80 backdrop-blur-md">
-        <div className="mx-auto flex h-[57px] max-w-7xl items-center gap-7 px-5">
+        <div className="mx-auto flex h-[57px] max-w-7xl items-center gap-4 px-4 md:gap-7 md:px-5">
           <Link to="/" className="shrink-0">
             <Brand />
           </Link>
-          <nav className="flex items-center self-stretch">
+          <nav className="hidden items-center self-stretch md:flex">
             <NavLink to="/" end className={navClass}>
               Dashboard
             </NavLink>
@@ -39,13 +39,38 @@ function Shell({ children }) {
               <span className="h-1.5 w-1.5 rounded-full bg-volt-400" />
               {user?.name}
             </span>
-            <button onClick={logout} className="btn-ghost !py-1.5 text-xs">
+            <button onClick={logout} className="btn-ghost !min-h-0 !py-1.5 text-xs">
               Sign out
             </button>
           </div>
         </div>
       </header>
-      <main className="mx-auto max-w-7xl px-5 py-8">{children}</main>
+      <main className="mx-auto max-w-7xl px-4 py-6 pb-28 md:px-5 md:py-8 md:pb-8">{children}</main>
+      <nav
+        aria-label="Primary"
+        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-2 border-t border-edge bg-ink-950/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden"
+      >
+        {[
+          ['/', 'Dashboard', true, 'M3 12l9-8 9 8M5 10v10h5v-6h4v6h5V10'],
+          ['/settings', 'Settings', false, 'M12 15a3 3 0 100-6 3 3 0 000 6zM19 12a7 7 0 00-.1-1l2-1.6-2-3.4-2.4 1a7 7 0 00-1.7-1L14.4 3h-4l-.4 3a7 7 0 00-1.7 1l-2.4-1-2 3.4 2 1.6a7 7 0 000 2l-2 1.6 2 3.4 2.4-1a7 7 0 001.7 1l.4 3h4l.4-3a7 7 0 001.7-1l2.4 1 2-3.4-2-1.6c.1-.3.1-.7.1-1z'],
+        ].map(([to, label, end, d]) => (
+          <NavLink
+            key={to}
+            to={to}
+            end={end}
+            className={({ isActive }) =>
+              `flex min-h-[56px] flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors ${
+                isActive ? 'text-volt-400' : 'text-fog'
+              }`
+            }
+          >
+            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d={d} />
+            </svg>
+            {label}
+          </NavLink>
+        ))}
+      </nav>
     </div>
   );
 }

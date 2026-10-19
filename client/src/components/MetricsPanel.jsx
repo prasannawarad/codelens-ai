@@ -11,11 +11,31 @@ export default function MetricsPanel({ staticMetrics }) {
             Deterministic, no AI — token and line-window approximations.
           </p>
         </div>
-        <span className="font-mono text-[11px] text-fog">
+        <span className="hidden font-mono text-[11px] text-fog sm:inline">
           {totals.loc} LOC · avg cx {totals.avgComplexity} · dup {totals.duplicationPct}%
         </span>
       </div>
-      <div className="overflow-x-auto">
+      <ul className="divide-y divide-edge/70 md:hidden">
+        {perFile.map((f) => (
+          <li key={f.filename} className="px-4 py-3">
+            <p className="truncate font-mono text-xs text-snow">{f.filename}</p>
+            <dl className="mt-2 grid grid-cols-4 gap-2 font-mono text-xs">
+              {[
+                ['LOC', f.loc, false],
+                ['Cx', f.complexity, f.complexity > 10],
+                ['Max fn', f.maxFunctionLength, false],
+                ['Dup', `${f.duplicationPct}%`, f.duplicationPct > 10],
+              ].map(([k, v, warn]) => (
+                <div key={k}>
+                  <dt className="microlabel !text-[9.5px]">{k}</dt>
+                  <dd className={warn ? 'text-amber-400' : 'text-mist'}>{v}</dd>
+                </div>
+              ))}
+            </dl>
+          </li>
+        ))}
+      </ul>
+      <div className="hidden overflow-x-auto md:block">
         <table className="w-full text-left text-sm">
           <thead>
             <tr>
