@@ -153,30 +153,30 @@ export default function Dashboard() {
     <div>
       <div className="rise mb-7 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-[26px] font-semibold tracking-tight text-snow">
+          <h1 className="font-display text-2xl font-semibold sm:text-[26px] tracking-tight text-snow">
             Projects
           </h1>
           <p className="mt-1 text-sm text-fog">
             Each project is one codebase — its files, audit history and debt trend.
           </p>
         </div>
-        <button onClick={() => setCreating(true)} className="btn-primary">
+        <button onClick={() => setCreating(true)} className="btn-primary w-full sm:w-auto">
           <span className="font-mono text-base leading-none">+</span> New project
         </button>
       </div>
 
-      <div className="mb-7 grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <div className="mb-7 grid grid-cols-3 gap-2 sm:gap-3">
         {stats.map(([label, value, hint], i) => (
           <div
             key={label}
-            className="rise panel px-4 py-3.5"
+            className="rise panel min-w-0 px-3 py-3 sm:px-4 sm:py-3.5"
             style={{ animationDelay: `${i * 60}ms` }}
           >
             <p className="microlabel">{label}</p>
             <p className="mt-1.5 font-mono text-[28px] font-semibold leading-none text-snow">
               {value}
             </p>
-            <p className="mt-1.5 text-xs text-fog/80">{hint}</p>
+            <p className="mt-1.5 hidden text-xs text-fog/80 sm:block">{hint}</p>
           </div>
         ))}
       </div>

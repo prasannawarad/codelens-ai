@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import api, { apiError } from '../api/client';
 import ScoreGauge from '../components/ScoreGauge';
+import ColorLegend from '../components/ColorLegend';
 import MetricsPanel from '../components/MetricsPanel';
 import IssueCard from '../components/IssueCard';
 import AuditProgress from '../components/AuditProgress';
@@ -213,12 +214,12 @@ export default function AuditReport() {
       )}
 
       <div className="rise mb-6 grid grid-cols-1 gap-3 lg:grid-cols-[260px_1fr]" style={{ animationDelay: '60ms' }}>
-        <div className="panel flex flex-col items-center justify-center gap-1 p-6">
-          <ScoreGauge score={audit.overallScore} size={168} strokeWidth={11} showBand />
+        <div className="panel flex flex-col items-center justify-center gap-1 p-5 sm:p-6">
+          <ScoreGauge score={audit.overallScore} size={150} strokeWidth={11} showBand />
           <span className="microlabel mt-2">Overall score</span>
         </div>
-        <div className="panel flex flex-col p-6">
-          <div className="flex flex-wrap items-start justify-around gap-x-4 gap-y-6">
+        <div className="panel flex flex-col p-5 sm:p-6">
+          <div className="grid grid-cols-2 justify-items-center gap-x-4 gap-y-6 sm:flex sm:flex-wrap sm:items-start sm:justify-around">
             {subScores.map(([label, score]) => (
               <ScoreGauge key={label} score={score} label={label} size={88} strokeWidth={6} />
             ))}
@@ -231,6 +232,10 @@ export default function AuditReport() {
         </div>
       </div>
 
+      <div className="rise mb-6" style={{ animationDelay: '90ms' }}>
+        <ColorLegend />
+      </div>
+
       <div className="rise mb-6" style={{ animationDelay: '120ms' }}>
         <MetricsPanel staticMetrics={audit.staticMetrics} />
       </div>
@@ -239,12 +244,12 @@ export default function AuditReport() {
         <h2 className="font-display text-lg font-semibold tracking-tight text-snow">
           Issues <span className="font-mono text-sm font-normal text-fog">({audit.totalIssues})</span>
         </h2>
-        <div className="ml-auto flex flex-wrap items-center gap-1.5">
+        <div className="flex w-full flex-wrap items-center gap-1.5 sm:ml-auto sm:w-auto">
           {CATEGORIES.map((cat) => (
             <button
               key={cat}
               onClick={() => setCategoryFilter(categoryFilter === cat ? null : cat)}
-              className={`rounded-md border px-2 py-0.5 font-mono text-[11px] transition-colors ${
+              className={`min-h-[32px] rounded-md border px-2.5 py-0.5 font-mono text-[11px] transition-colors ${
                 categoryFilter === cat
                   ? 'border-volt-500/40 bg-volt-500/10 text-volt-300'
                   : 'border-edge text-fog hover:text-mist'
@@ -257,7 +262,7 @@ export default function AuditReport() {
             <select
               value={fileFilter || ''}
               onChange={(e) => setFileFilter(e.target.value || null)}
-              className="rounded-md border border-edge bg-ink-900 px-2 py-0.5 font-mono text-[11px] text-mist"
+              className="min-h-[32px] max-w-full rounded-md border border-edge bg-ink-900 px-2 py-0.5 font-mono text-[11px] text-mist"
             >
               <option value="">all files</option>
               {files.map((f) => (

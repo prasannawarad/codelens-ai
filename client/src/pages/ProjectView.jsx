@@ -272,8 +272,8 @@ export default function ProjectView() {
 
       {/* Workspace: files | code | issues */}
       <div
-        className="rise grid grid-cols-1 gap-3 lg:grid-cols-[15rem_minmax(0,1fr)_21rem]"
-        style={{ minHeight: '62vh', animationDelay: '120ms' }}
+        className="rise grid grid-cols-1 gap-3 lg:min-h-[62vh] lg:grid-cols-[15rem_minmax(0,1fr)_21rem]"
+        style={{ animationDelay: '120ms' }}
       >
         {/* Files */}
         <div className="panel flex flex-col">
@@ -293,7 +293,7 @@ export default function ProjectView() {
               />
             </div>
           )}
-          <div className="max-h-[68vh] flex-1 overflow-y-auto p-1.5">
+          <div className="max-h-52 flex-1 overflow-y-auto p-1.5 lg:max-h-[68vh]">
             {project.files.length === 0 && (
               <p className="p-3 text-xs leading-relaxed text-fog">
                 No files yet. Use <span className="text-mist">+ Add</span> to paste or upload
@@ -312,14 +312,14 @@ export default function ProjectView() {
               >
                 <button
                   onClick={() => openFile(f)}
-                  className="min-w-0 flex-1 truncate text-left font-mono text-xs"
+                  className="min-h-[36px] min-w-0 flex-1 truncate text-left font-mono text-xs"
                   title={f.filename}
                 >
                   {f.filename}
                 </button>
                 <button
                   onClick={() => deleteFile(f)}
-                  className="hidden rounded px-1 text-fog/60 hover:text-red-400 group-hover:block"
+                  className="flex h-8 w-8 items-center justify-center rounded text-fog/60 hover:text-red-400 lg:hidden lg:h-auto lg:w-auto lg:px-1 lg:group-hover:block"
                   title="Delete file"
                 >
                   ×
