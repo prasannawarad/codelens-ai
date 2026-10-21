@@ -1,4 +1,7 @@
 // Per-file static metrics table from Audit.staticMetrics.
+const WARN_COMPLEXITY = 10;
+const WARN_DUP_PCT = 10;
+
 export default function MetricsPanel({ staticMetrics }) {
   if (!staticMetrics?.perFile?.length) return null;
   const { perFile, totals } = staticMetrics;
@@ -22,9 +25,9 @@ export default function MetricsPanel({ staticMetrics }) {
             <dl className="mt-2 grid grid-cols-4 gap-2 font-mono text-xs">
               {[
                 ['LOC', f.loc, false],
-                ['Cx', f.complexity, f.complexity > 10],
+                ['Cx', f.complexity, f.complexity > WARN_COMPLEXITY],
                 ['Max fn', f.maxFunctionLength, false],
-                ['Dup', `${f.duplicationPct}%`, f.duplicationPct > 10],
+                ['Dup', `${f.duplicationPct}%`, f.duplicationPct > WARN_DUP_PCT],
               ].map(([k, v, warn]) => (
                 <div key={k}>
                   <dt className="microlabel !text-[9.5px]">{k}</dt>
@@ -51,11 +54,11 @@ export default function MetricsPanel({ staticMetrics }) {
               <tr key={f.filename} className="border-t border-edge/70 text-mist transition-colors hover:bg-ink-850">
                 <td className="px-4 py-2.5">{f.filename}</td>
                 <td className="px-4 py-2.5">{f.loc}</td>
-                <td className={`px-4 py-2.5 ${f.complexity > 10 ? 'text-amber-400' : ''}`}>
+                <td className={`px-4 py-2.5 ${f.complexity > WARN_COMPLEXITY ? 'text-amber-400' : ''}`}>
                   {f.complexity}
                 </td>
                 <td className="px-4 py-2.5">{f.maxFunctionLength}</td>
-                <td className={`px-4 py-2.5 ${f.duplicationPct > 10 ? 'text-amber-400' : ''}`}>
+                <td className={`px-4 py-2.5 ${f.duplicationPct > WARN_DUP_PCT ? 'text-amber-400' : ''}`}>
                   {f.duplicationPct}%
                 </td>
               </tr>

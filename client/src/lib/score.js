@@ -1,35 +1,37 @@
 // Score bands (§10): 0–40 red, 41–70 amber, 71–85 blue, 86–100 green.
+// One table drives scoreBand() and the ColorLegend, so they cannot drift.
+export const SCORE_BANDS = [
+  { max: 40, name: 'poor', range: '0–40', hex: '#f4564e', text: 'text-red-400', bg: 'bg-red-500/15', hint: 'Needs urgent work' },
+  { max: 70, name: 'fair', range: '41–70', hex: '#f5a623', text: 'text-amber-400', bg: 'bg-amber-500/15', hint: 'Room to improve' },
+  { max: 85, name: 'good', range: '71–85', hex: '#4d9fff', text: 'text-blue-400', bg: 'bg-blue-500/15', hint: 'Solid' },
+  { max: 100, name: 'great', range: '86–100', hex: '#3ddc84', text: 'text-emerald-400', bg: 'bg-emerald-500/15', hint: 'Excellent' },
+];
+const NO_SCORE = { name: 'none', hex: '#7d8494', text: 'text-fog', bg: 'bg-ink-800' };
+
 export function scoreBand(score) {
-  if (score == null) return { name: 'none', hex: '#7d8494', text: 'text-fog', bg: 'bg-ink-800' };
-  if (score <= 40) return { name: 'poor', hex: '#f4564e', text: 'text-red-400', bg: 'bg-red-500/15' };
-  if (score <= 70) return { name: 'fair', hex: '#f5a623', text: 'text-amber-400', bg: 'bg-amber-500/15' };
-  if (score <= 85) return { name: 'good', hex: '#4d9fff', text: 'text-blue-400', bg: 'bg-blue-500/15' };
-  return { name: 'great', hex: '#3ddc84', text: 'text-emerald-400', bg: 'bg-emerald-500/15' };
+  if (score == null) return NO_SCORE;
+  return SCORE_BANDS.find((b) => score <= b.max) || SCORE_BANDS[SCORE_BANDS.length - 1];
 }
 
 export const SEVERITY_ORDER = ['critical', 'high', 'medium', 'low'];
 
-export const SEVERITY_STYLES = {
-  critical: 'text-red-400 border-red-500/40 bg-red-500/10',
-  high: 'text-orange-400 border-orange-500/40 bg-orange-500/10',
-  medium: 'text-amber-300 border-amber-500/40 bg-amber-500/10',
-  low: 'text-fog border-edge-bright bg-ink-800/60',
-};
-
 // Severity carries a glyph + label as well as a hue, so it never relies on color alone.
 export const SEVERITY_META = {
-  critical: { label: 'Critical', glyph: '●', bar: 'bg-red-500', hint: 'Fix before shipping' },
-  high: { label: 'High', glyph: '▲', bar: 'bg-orange-400', hint: 'Fix soon' },
-  medium: { label: 'Medium', glyph: '◆', bar: 'bg-amber-300', hint: 'Plan a fix' },
-  low: { label: 'Low', glyph: '○', bar: 'bg-slate-500', hint: 'Nice to have' },
+  critical: { label: 'Critical', glyph: '●', hint: 'Fix before shipping', bar: 'bg-red-500', chip: 'text-red-400 border-red-500/40 bg-red-500/10' },
+  high: { label: 'High', glyph: '▲', hint: 'Fix soon', bar: 'bg-orange-400', chip: 'text-orange-400 border-orange-500/40 bg-orange-500/10' },
+  medium: { label: 'Medium', glyph: '◆', hint: 'Plan a fix', bar: 'bg-amber-300', chip: 'text-amber-300 border-amber-500/40 bg-amber-500/10' },
+  low: { label: 'Low', glyph: '○', hint: 'Nice to have', bar: 'bg-slate-500', chip: 'text-fog border-edge-bright bg-ink-800/60' },
 };
 
-export const SCORE_BANDS = [
-  { name: 'poor', range: '0–40', hex: '#f4564e', hint: 'Needs urgent work' },
-  { name: 'fair', range: '41–70', hex: '#f5a623', hint: 'Room to improve' },
-  { name: 'good', range: '71–85', hex: '#4d9fff', hint: 'Solid' },
-  { name: 'great', range: '86–100', hex: '#3ddc84', hint: 'Excellent' },
-];
+export const SEVERITY_STYLES = Object.fromEntries(
+  Object.entries(SEVERITY_META).map(([k, v]) => [k, v.chip])
+);
+
+export function statusClass(status) {
+  if (status === 'completed') return 'text-emerald-400';
+  if (status === 'failed') return 'text-red-400';
+  return 'text-amber-400';
+}
 
 export function timeAgo(dateish) {
   if (!dateish) return 'never';

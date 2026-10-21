@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import api, { apiError } from '../api/client';
 import DebtChart from '../components/DebtChart';
-import { timeAgo, scoreBand } from '../lib/score';
+import { timeAgo, scoreBand, statusClass } from '../lib/score';
 
 export default function DebtTimeline() {
   const { id } = useParams();
@@ -15,6 +15,8 @@ export default function DebtTimeline() {
       .then(({ data }) => setAudits(data))
       .catch((err) => setError(apiError(err, 'Failed to load audit history')));
   }, [id]);
+
+  const rows = (audits || []).slice().reverse();
 
   if (error) return <p className="alert-error">{error}</p>;
   if (!audits) return <p className="text-sm text-fog">Loading…</p>;
@@ -45,10 +47,7 @@ export default function DebtTimeline() {
           <span className="font-mono text-[11px] text-fog">{audits.length} runs</span>
         </div>
         <ul className="divide-y divide-edge/70 md:hidden">
-          {audits
-            .slice()
-            .reverse()
-            .map((a) => {
+          {rows.map((a) => {
               const band = scoreBand(a.overallScore);
               return (
                 <li key={a.id} className="flex items-center gap-3 px-4 py-3">
@@ -62,13 +61,7 @@ export default function DebtTimeline() {
                     <p className="text-sm text-snow">
                       {timeAgo(a.completedAt || a.createdAt)}
                       <span
-                        className={`ml-2 font-mono text-xs ${
-                          a.status === 'completed'
-                            ? 'text-emerald-400'
-                            : a.status === 'failed'
-                              ? 'text-red-400'
-                              : 'text-amber-400'
-                        }`}
+                        className={`ml-2 font-mono text-xs ${statusClass(a.status)}`}
                       >
                         {a.status}
                       </span>
@@ -104,23 +97,14 @@ export default function DebtTimeline() {
               </tr>
             </thead>
             <tbody>
-              {audits
-                .slice()
-                .reverse()
-                .map((a) => {
+              {rows.map((a) => {
                   const band = scoreBand(a.overallScore);
                   return (
                     <tr key={a.id} className="border-t border-edge/70 transition-colors hover:bg-ink-850">
                       <td className="px-4 py-2.5 text-fog">{timeAgo(a.completedAt || a.createdAt)}</td>
                       <td className="px-4 py-2.5">
                         <span
-                          className={`font-mono text-xs ${
-                            a.status === 'completed'
-                              ? 'text-emerald-400'
-                              : a.status === 'failed'
-                                ? 'text-red-400'
-                                : 'text-amber-400'
-                          }`}
+                          className={`font-mono text-xs ${statusClass(a.status)}`}
                         >
                           {a.status}
                         </span>

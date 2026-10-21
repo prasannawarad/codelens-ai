@@ -3,7 +3,7 @@ import { SCORE_BANDS, SEVERITY_META, SEVERITY_ORDER } from '../lib/score';
 // Explains the color language used across the report: score bands and issue severities.
 export default function ColorLegend() {
   return (
-    <details className="panel group px-4 py-3 text-xs" open={false}>
+    <details className="panel group px-4 py-3 text-xs">
       <summary className="flex min-h-[32px] cursor-pointer list-none items-center justify-between gap-3">
         <span className="microlabel">How to read the colors</span>
         <span className="font-mono text-fog transition-transform group-open:rotate-180" aria-hidden="true">

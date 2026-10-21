@@ -16,12 +16,12 @@ function BandDot({ cx, cy, payload, dataKey }) {
   return <circle cx={cx} cy={cy} r={4} fill={band.hex} stroke="#08090c" strokeWidth={1.5} />;
 }
 
-function AuditTooltip({ active, payload, label }) {
+function AuditTooltip({ active, payload }) {
   if (!active || !payload?.length) return null;
   const audit = payload[0].payload;
   return (
     <div className="rounded-lg border border-edge-bright bg-ink-900 px-3 py-2.5 text-xs shadow-2xl">
-      <p className="mb-1 font-mono text-fog">{label}</p>
+      <p className="mb-1 font-mono text-fog">{audit.label}</p>
       <p className="text-snow">
         Overall <span className="font-mono font-semibold">{audit.overallScore ?? '—'}</span> · Debt{' '}
         <span className="font-mono font-semibold">{audit.debtScore ?? '—'}</span>
@@ -37,19 +37,17 @@ function AuditTooltip({ active, payload, label }) {
 }
 
 // Line chart of overallScore + debtScore across completed audits.
-export default function DebtChart({ audits, height = 320 }) {
-  const compact = typeof window !== 'undefined' && window.innerWidth < 640;
+export default function DebtChart({ audits }) {
   const data = audits
     .filter((a) => a.status === 'completed')
-    .map((a) => ({
-      ...a,
-      label:
-        new Date(a.completedAt || a.createdAt).toLocaleDateString(undefined, {
-          month: 'short',
-          day: 'numeric',
-        }) +
-        '',
-    }));
+    .map((a) => {
+      const when = new Date(a.completedAt || a.createdAt);
+      return {
+        ...a,
+        day: when.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }),
+        label: when.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }),
+      };
+    });
 
   if (data.length === 0) {
     return (
@@ -60,14 +58,14 @@ export default function DebtChart({ audits, height = 320 }) {
   }
 
   return (
-    <div style={{ height: compact ? 240 : height }}>
+    <div className="h-60 sm:h-80">
       <ResponsiveContainer width="100%" height="100%">
-        <LineChart data={data} margin={{ top: 10, right: compact ? 10 : 20, bottom: 5, left: -15 }}>
-          <CartesianGrid stroke="#1f2431" strokeDasharray="3 3" />
-          <XAxis dataKey="label" minTickGap={28} tick={{ fill: '#7d8494', fontSize: 11, fontFamily: 'IBM Plex Mono' }} stroke="#2c3345" />
-          <YAxis domain={[0, 100]} tick={{ fill: '#7d8494', fontSize: 11, fontFamily: 'IBM Plex Mono' }} stroke="#2c3345" />
+        <LineChart data={data} margin={{ top: 10, right: 12, bottom: 5, left: -15 }}>
+          <CartesianGrid stroke="var(--color-edge)" strokeDasharray="3 3" />
+          <XAxis dataKey="day" minTickGap={28} tick={{ fill: 'var(--color-fog)', fontSize: 11, fontFamily: 'IBM Plex Mono' }} stroke="var(--color-edge-bright)" />
+          <YAxis domain={[0, 100]} tick={{ fill: 'var(--color-fog)', fontSize: 11, fontFamily: 'IBM Plex Mono' }} stroke="var(--color-edge-bright)" />
           <Tooltip content={<AuditTooltip />} />
-          <Legend wrapperStyle={{ fontSize: 12, color: '#b6bcc9' }} />
+          <Legend wrapperStyle={{ fontSize: 12, color: 'var(--color-mist)' }} />
           <Line
             name="Overall score"
             type="monotone"

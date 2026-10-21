@@ -1,22 +1,23 @@
-import { SEVERITY_STYLES, SEVERITY_META } from '../lib/score';
+import { SEVERITY_META } from '../lib/score';
 
 export default function IssueCard({ issue, onResolve }) {
+  const meta = SEVERITY_META[issue.severity] || SEVERITY_META.low;
   return (
     <div
       className={`panel relative overflow-hidden p-3.5 pl-4 transition-opacity ${issue.resolved ? 'opacity-45' : ''}`}
     >
       <span
         aria-hidden="true"
-        className={`absolute inset-y-0 left-0 w-1 ${(SEVERITY_META[issue.severity] || SEVERITY_META.low).bar}`}
+        className={`absolute inset-y-0 left-0 w-1 ${meta.bar}`}
       />
       <div className="mb-2 flex flex-wrap items-center gap-1.5">
         <span
           className={`rounded border px-1.5 py-0.5 font-mono text-[10.5px] font-medium uppercase tracking-wide ${
-            SEVERITY_STYLES[issue.severity] || SEVERITY_STYLES.low
+            meta.chip
           }`}
         >
           <span aria-hidden="true" className="mr-1">
-            {(SEVERITY_META[issue.severity] || SEVERITY_META.low).glyph}
+            {meta.glyph}
           </span>
           {issue.severity}
         </span>

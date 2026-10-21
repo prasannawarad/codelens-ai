@@ -319,7 +319,7 @@ export default function ProjectView() {
                 </button>
                 <button
                   onClick={() => deleteFile(f)}
-                  className="flex h-8 w-8 items-center justify-center rounded text-fog/60 hover:text-red-400 lg:hidden lg:h-auto lg:w-auto lg:px-1 lg:group-hover:block"
+                  className="flex h-8 w-8 items-center justify-center rounded text-fog/60 hover:text-red-400 lg:opacity-0 lg:group-hover:opacity-100"
                   title="Delete file"
                 >
                   ×
