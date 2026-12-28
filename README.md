@@ -1,6 +1,6 @@
 # CodeLens AI
 
-**Live demo:** [codelens-ai-olive.vercel.app](https://codelens-ai-olive.vercel.app) — log in as `demo@codelens.dev` / `codelens-demo` (seeded project with a three-week audit history), or register your own account. API: [api-production-b5a7.up.railway.app](https://api-production-b5a7.up.railway.app/health). Runs in demo audit mode (deterministic heuristics).
+**Demo:** the hosted version is offline for now, because its API is down. To try it, start it with Docker and seed the demo account (both commands are in [Quick start](#quick-start)), then log in as `demo@codelens.dev` / `codelens-demo` to see a sample project with a three-week audit history. There's also a [case study](https://prasannawarad.com/work/codelens-ai/).
 
 AI code audit and technical-debt tracking platform — SonarQube + LLM energy on a free-tier stack. Create projects, add code (paste, upload, or GitHub repo import), run audits that combine **deterministic static metrics** with **Gemini LLM analysis**, get a weighted 0–100 score and per-file issue list, then fix, re-audit and watch the debt trend. Audits run asynchronously on a BullMQ/Redis queue, and re-audits are **incremental** — only changed files (content-hash diff) are re-analyzed.
 
@@ -187,12 +187,12 @@ Unit tests mock Prisma, the queue and the Gemini SDK — no live services needed
 
 ## Deployment
 
-The live deployment runs on **Railway** (Postgres + Redis + `api` + `worker` services, all four in one project) and **Vercel** (client). To reproduce:
+The hosted version was set up on **Railway** (Postgres + Redis + `api` + `worker` services, all four in one project) and **Vercel** (client). Its Railway API is offline for now. To deploy your own:
 
 - **Railway:** create a project, add Postgres + Redis, then two services deployed from the repo with `RAILWAY_DOCKERFILE_PATH=Dockerfile.railway` (monorepo root context). The `api` service gets `DATABASE_URL`/`REDIS_URL` references, `JWT_SECRET`, `GEMINI_API_KEY`, `CORS_ORIGIN` (your Vercel URL — comma-separate several to also allow preview/branch aliases); the `worker` service gets the same plus `SERVICE_ROLE=worker` (one image, two roles). Migrations run on boot (`prisma migrate deploy`).
 - **Client on Vercel:** env `VITE_API_URL` = the Railway API URL. Git-push deploys build from the repo root via the root `vercel.json` (installs/builds in `client/`, serves `client/dist`); `client/vercel.json` covers CLI deploys run from `client/`. Both carry the SPA fallback rewrite.
 - **Alternative managed stores:** Supabase Postgres and Upstash Redis (`rediss://…`) drop in via the same env vars — BullMQ's Upstash TLS requirements (`maxRetriesPerRequest: null`, `rejectUnauthorized: false`) are already handled.
-- Seed the live demo account with `DATABASE_URL=<public-url> npm run seed` from `server/`.
+- Seed the demo account on a deployment with `DATABASE_URL=<public-url> npm run seed` from `server/`.
 
 ## Environment variables
 
