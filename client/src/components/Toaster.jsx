@@ -15,8 +15,8 @@ export function ToastProvider({ children }) {
   return (
     <ToastContext.Provider value={push}>
       {children}
-      {/* Below md, clear the 56px bottom tab bar and the safe-area inset. */}
-      <div className="pointer-events-none fixed inset-x-3 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-[60] flex flex-col gap-2 md:bottom-5 md:left-auto md:right-5 md:w-80">
+      {/* Below md, clear the 56px bottom tab bar as well as the safe-area insets. */}
+      <div className="pointer-events-none fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom))] left-[max(0.75rem,env(safe-area-inset-left))] right-[max(0.75rem,env(safe-area-inset-right))] z-[60] flex flex-col gap-2 md:bottom-[max(1.25rem,env(safe-area-inset-bottom))] md:left-auto md:right-[max(1.25rem,env(safe-area-inset-right))] md:w-80">
         {toasts.map((t) => (
           // The alert tints are translucent, so an opaque layer sits behind them.
           <div key={t.id} className="rise pointer-events-auto rounded-lg bg-ink-900 shadow-2xl">

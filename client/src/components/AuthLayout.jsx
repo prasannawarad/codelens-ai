@@ -4,7 +4,7 @@ import Brand, { LensMark } from './Brand';
 export default function AuthLayout({ children }) {
   return (
     <div className="grid min-h-dvh lg:grid-cols-[1.1fr_1fr]">
-      <aside className="relative hidden flex-col justify-between overflow-hidden border-r border-edge p-10 lg:flex">
+      <aside className="relative hidden flex-col justify-between overflow-hidden border-r border-edge pb-[max(2.5rem,env(safe-area-inset-bottom))] pl-[max(2.5rem,env(safe-area-inset-left))] pr-10 pt-[max(2.5rem,env(safe-area-inset-top))] lg:flex">
         <div
           className="pointer-events-none absolute inset-0"
           style={{
@@ -41,7 +41,7 @@ export default function AuthLayout({ children }) {
           static metrics × gemini analysis × bullmq pipeline
         </p>
       </aside>
-      <div className="flex items-center justify-center px-5 py-10">
+      <div className="flex items-center justify-center pb-[max(2.5rem,env(safe-area-inset-bottom))] pl-[max(1.25rem,env(safe-area-inset-left))] pr-[max(1.25rem,env(safe-area-inset-right))] pt-[max(2.5rem,env(safe-area-inset-top))] lg:pl-5">
         <div className="w-full max-w-sm">
           <div className="panel mb-7 px-4 py-3.5 lg:hidden">
             <Brand />

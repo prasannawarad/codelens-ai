@@ -92,6 +92,21 @@ body {
   .field {
     @apply w-full rounded-lg border border-edge bg-ink-950 px-3 py-2 text-sm text-snow placeholder:text-fog/60 transition-colors focus:border-volt-500 focus:outline-none;
   }
+  /* Severity chip shape; color comes from SEVERITY_META in lib/score.js. */
+  .chip {
+    @apply rounded border px-1.5 py-0.5 font-mono text-[10.5px] uppercase;
+  }
+  /* Page gutter that widens to clear a landscape notch. */
+  .safe-x {
+    --gutter: 1rem;
+    padding-left: max(var(--gutter), env(safe-area-inset-left));
+    padding-right: max(var(--gutter), env(safe-area-inset-right));
+  }
+  @media (min-width: 48rem) {
+    .safe-x {
+      --gutter: 1.25rem;
+    }
+  }
   .btn-sm {
     @apply px-3 py-1.5 text-xs;
   }

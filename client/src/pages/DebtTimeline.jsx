@@ -60,12 +60,19 @@ export default function DebtTimeline() {
               const band = scoreBand(a.overallScore);
               return (
                 <li key={a.id} className="flex items-center gap-3 px-4 py-3">
-                  <span
-                    className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full border font-mono text-sm font-semibold ${band.text} ${band.bg}`}
-                    style={{ borderColor: band.hex + '66' }}
-                  >
-                    {a.overallScore != null ? Math.round(a.overallScore) : '—'}
-                  </span>
+                  <div className="flex shrink-0 flex-col items-center gap-1">
+                    <span
+                      className={`flex h-11 w-11 items-center justify-center rounded-full border font-mono text-sm font-semibold ${band.text} ${band.bg}`}
+                      style={{ borderColor: band.hex + '66' }}
+                    >
+                      {a.overallScore != null ? Math.round(a.overallScore) : '—'}
+                    </span>
+                    {a.overallScore != null && (
+                      <span className={`font-mono text-[9px] font-medium uppercase leading-none tracking-[0.1em] ${band.text}`}>
+                        {band.name}
+                      </span>
+                    )}
+                  </div>
                   <div className="min-w-0 flex-1">
                     <p className="text-sm text-snow">
                       {timeAgo(a.completedAt || a.createdAt)}
@@ -75,11 +82,12 @@ export default function DebtTimeline() {
                         {a.status}
                       </span>
                     </p>
-                    <p className="truncate font-mono text-xs text-fog">
+                    <p className="font-mono text-xs text-fog">
                       debt {a.debtScore != null ? Math.round(a.debtScore) : '—'}
-                      {a.status === 'completed' ? ` · ${a.totalIssues} issues (${a.criticalCount} crit)` : ''}
+                      {a.status === 'completed' ? ` · ${a.totalIssues} issues (${a.criticalCount}\u00a0crit)` : ''}
                       {' · '}
                       {a.incremental ? 'incremental' : 'full'}
+                      {a.trigger === 'ci' ? ' · ci' : ''}
                     </p>
                   </div>
                   {a.status === 'completed' && (
@@ -119,7 +127,10 @@ export default function DebtTimeline() {
                         </span>
                       </td>
                       <td className={`px-4 py-2.5 font-mono font-semibold ${band.text}`}>
-                        {a.overallScore != null ? Math.round(a.overallScore) : '—'}
+                        {a.overallScore != null ? Math.round(a.overallScore) : '—'}{' '}
+                        {a.overallScore != null && (
+                          <span className="text-xs font-medium">{band.name}</span>
+                        )}
                       </td>
                       <td className="px-4 py-2.5 font-mono text-mist">
                         {a.debtScore != null ? Math.round(a.debtScore) : '—'}

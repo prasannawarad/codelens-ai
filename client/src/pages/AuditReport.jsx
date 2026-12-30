@@ -99,7 +99,7 @@ export default function AuditReport() {
   if (error) return <p className="alert-error">{error}</p>;
   if (!audit) {
     return (
-      <div className="space-y-4">
+      <div className="space-y-4" role="status" aria-label="Loading audit report">
         <Skeleton className="h-10 w-64" />
         <div className="grid grid-cols-1 gap-3 lg:grid-cols-[260px_1fr]">
           <Skeleton className="h-56" />
@@ -156,11 +156,11 @@ export default function AuditReport() {
   return (
     <div>
       <div className="rise mb-6 flex flex-wrap items-center gap-3">
-        <div>
+        <div className="min-w-0">
           <h1 className="font-display text-[clamp(1.25rem,1rem+1.2vw,1.375rem)] font-semibold tracking-tight text-snow">
             Audit report
           </h1>
-          <p className="mt-0.5 text-sm text-fog">
+          <p className="mt-0.5 break-words text-sm text-fog">
             <Link
               to={`/projects/${audit.projectId}`}
               className="font-medium text-volt-400 hover:text-volt-300"
@@ -225,7 +225,7 @@ export default function AuditReport() {
             ))}
           </div>
           {audit.summary && (
-            <p className="mt-auto border-t border-edge pt-4 text-sm leading-relaxed text-mist">
+            <p className="mt-6 border-t border-edge pt-4 text-sm leading-relaxed text-mist">
               {audit.summary}
             </p>
           )}
@@ -248,6 +248,8 @@ export default function AuditReport() {
           {CATEGORIES.map((cat) => (
             <button
               key={cat}
+              type="button"
+              aria-pressed={categoryFilter === cat}
               onClick={() => setCategoryFilter(categoryFilter === cat ? null : cat)}
               className={`min-h-[32px] rounded-md border px-2.5 py-0.5 font-mono text-[11px] transition-colors ${
                 categoryFilter === cat
@@ -255,11 +257,13 @@ export default function AuditReport() {
                   : 'border-edge text-fog hover:text-mist'
               }`}
             >
+              {categoryFilter === cat && <span aria-hidden="true">✓ </span>}
               {cat}
             </button>
           ))}
           {files.length > 0 && (
             <select
+              aria-label="Filter issues by file"
               value={fileFilter || ''}
               onChange={(e) => setFileFilter(e.target.value || null)}
               className="min-h-[32px] min-w-0 max-w-full rounded-md border border-edge bg-ink-900 px-2 py-0.5 font-mono text-[11px] text-mist"

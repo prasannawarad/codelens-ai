@@ -44,7 +44,7 @@ function Shell({ children }) {
   return (
     <div className="min-h-dvh">
       <header className="sticky top-0 z-40 border-b border-edge bg-ink-950/80 pt-[env(safe-area-inset-top)] backdrop-blur-md">
-        <div className="mx-auto flex h-[57px] max-w-7xl items-center gap-4 px-4 md:gap-7 md:px-5">
+        <div className="mx-auto safe-x flex h-[57px] max-w-7xl items-center gap-4 md:gap-7">
           <Link to="/" className="shrink-0">
             <Brand />
           </Link>
@@ -66,10 +66,10 @@ function Shell({ children }) {
           </div>
         </div>
       </header>
-      <main className="mx-auto max-w-7xl px-4 py-6 pb-[calc(7rem+env(safe-area-inset-bottom))] md:px-5 md:py-8 md:pb-[calc(2rem+env(safe-area-inset-bottom))]">{children}</main>
+      <main className="safe-x mx-auto max-w-7xl py-6 pb-[calc(7rem+env(safe-area-inset-bottom))] md:py-8 md:pb-[calc(2rem+env(safe-area-inset-bottom))]">{children}</main>
       <nav
         aria-label="Primary"
-        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-3 border-t border-edge bg-ink-950/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-3 border-t border-edge bg-ink-950/90 pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] backdrop-blur-md md:hidden"
       >
         {NAV_ITEMS.map(({ to, label, end, icon: d }) => (
           <NavLink

@@ -193,17 +193,17 @@ export default function ProjectView() {
         <div className="min-w-0">
           <div className="flex items-center gap-3">
             <h1
-              className="font-display truncate text-[22px] font-semibold tracking-tight text-snow"
+              className="font-display truncate text-[clamp(1.25rem,1rem+1.2vw,1.375rem)] font-semibold tracking-tight text-snow"
               title={project.name}
             >
               {project.name}
             </h1>
             {project.debtScore != null && (
               <span
-                className={`rounded-md px-2 py-0.5 font-mono text-[13px] font-semibold ${band.bg} ${band.text}`}
+                className={`shrink-0 rounded-md px-2 py-0.5 font-mono text-[13px] font-semibold ${band.bg} ${band.text}`}
                 title="Debt score from the latest audit — higher is better"
               >
-                {Math.round(project.debtScore)}
+                {Math.round(project.debtScore)} {band.name}
               </span>
             )}
           </div>
@@ -248,7 +248,7 @@ export default function ProjectView() {
       {/* Audit controls */}
       <div className="rise mb-5 flex flex-wrap items-center gap-4" style={{ animationDelay: '60ms' }}>
         <label
-          className={`flex items-center gap-2 text-sm ${
+          className={`flex items-center gap-2 text-sm max-md:min-h-[44px] ${
             hasCompletedAudit ? 'cursor-pointer text-mist' : 'cursor-not-allowed text-fog/60'
           }`}
         >
@@ -352,7 +352,7 @@ export default function ProjectView() {
                   </button>
                   <button
                     onClick={() => deleteFile(f)}
-                    className="flex h-8 w-8 items-center justify-center rounded text-fog/60 hover:text-red-400 lg:opacity-0 lg:group-hover:opacity-100"
+                    className="flex h-8 w-8 items-center justify-center rounded text-fog/60 hover:text-red-400 focus-visible:opacity-100 lg:group-hover:opacity-100 lg:[@media(hover:hover)]:opacity-0"
                     title="Delete file"
                     aria-label={`Delete ${f.filename}`}
                   >
@@ -456,7 +456,7 @@ export default function ProjectView() {
                     type="button"
                     onClick={() => toggleSeverity(sev)}
                     aria-pressed={pressed}
-                    className={`inline-flex items-center justify-center gap-1 rounded border px-1.5 py-0.5 font-mono text-[10.5px] uppercase transition-colors ${
+                    className={`chip inline-flex items-center justify-center gap-1 transition-colors ${
                       severityFilter.size === 0 || pressed ? chip : 'border-edge text-fog/40'
                     } ${pressed ? 'ring-1 ring-current' : ''}`}
                   >

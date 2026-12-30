@@ -12,9 +12,7 @@ export default function IssueCard({ issue, onResolve }) {
       />
       <div className="mb-2 flex flex-wrap items-center gap-1.5">
         <span
-          className={`rounded border px-1.5 py-0.5 font-mono text-[10.5px] font-medium uppercase tracking-wide ${
-            meta.chip
-          }`}
+          className={`chip font-medium tracking-wide ${meta.chip}`}
         >
           <span aria-hidden="true" className="mr-1">
             {meta.glyph}
@@ -25,22 +23,24 @@ export default function IssueCard({ issue, onResolve }) {
           {issue.category}
         </span>
         {issue.file && (
-          <span className="min-w-0 max-w-full basis-full truncate font-mono text-[11px] text-fog/80 sm:ml-auto sm:basis-auto">
-            {issue.file.filename}
-            {issue.lineNumber ? `:${issue.lineNumber}` : ''}
+          <span className="flex min-w-0 max-w-full basis-full font-mono text-[11px] text-fog/80 sm:ml-auto sm:basis-auto">
+            <span className="truncate" title={issue.file.filename}>
+              {issue.file.filename}
+            </span>
+            {issue.lineNumber ? <span className="shrink-0">:{issue.lineNumber}</span> : null}
           </span>
         )}
       </div>
-      <p className={`text-sm font-medium text-snow ${issue.resolved ? 'line-through' : ''}`}>
+      <p className={`break-words text-sm font-medium text-snow ${issue.resolved ? 'line-through' : ''}`}>
         {issue.title}
       </p>
       {issue.description && (
-        <p className="mt-1 text-[13px] leading-relaxed text-fog">{issue.description}</p>
+        <p className="mt-1 break-words text-[13px] leading-relaxed text-fog">{issue.description}</p>
       )}
       {issue.suggestion && (
         <div className="mt-2.5 rounded-lg border border-edge bg-ink-950 p-2.5">
           <p className="microlabel mb-1 !text-[9.5px]">Suggested fix</p>
-          <p className="font-mono text-xs leading-relaxed text-mist">{issue.suggestion}</p>
+          <p className="break-words font-mono text-xs leading-relaxed text-mist">{issue.suggestion}</p>
         </div>
       )}
       {onResolve && (

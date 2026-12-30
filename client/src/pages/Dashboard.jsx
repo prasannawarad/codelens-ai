@@ -153,7 +153,7 @@ export default function Dashboard() {
   const stats = [
     ['Projects', projects?.length ?? '—', 'workspaces under the lens'],
     ['Avg score', avgScore ?? '—', 'across recent completed audits'],
-    ['Open issues', projects ? openIssues : '—', `${criticals} critical in latest audits`],
+    ['Open issues', projects ? openIssues : '—', `${criticals} critical in latest audits`, `${criticals} critical`],
   ];
 
   return (
@@ -173,7 +173,7 @@ export default function Dashboard() {
       </div>
 
       <div className="mb-7 grid grid-cols-3 gap-2 sm:gap-3">
-        {stats.map(([label, value, hint], i) => (
+        {stats.map(([label, value, hint, shortHint], i) => (
           <div
             key={label}
             className="rise panel min-w-0 px-3 py-3 sm:px-4 sm:py-3.5"
@@ -184,6 +184,7 @@ export default function Dashboard() {
               {value}
             </p>
             <p className="mt-1.5 hidden text-xs text-fog/80 sm:block">{hint}</p>
+            {shortHint && <p className="mt-1.5 text-xs text-fog/80 sm:hidden">{shortHint}</p>}
           </div>
         ))}
       </div>
@@ -191,7 +192,11 @@ export default function Dashboard() {
       {error && <p className="alert-error mb-4">{error}</p>}
 
       {!projects && !error && (
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+        <div
+          className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3"
+          role="status"
+          aria-label="Loading projects"
+        >
           {[0, 1, 2].map((i) => (
             <Skeleton key={i} className="h-36" />
           ))}

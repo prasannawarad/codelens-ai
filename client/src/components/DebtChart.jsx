@@ -57,10 +57,13 @@ export default function DebtChart({ audits }) {
     );
   }
 
+  // Recharts animates lines in JS, so the reduced-motion rule in index.css cannot reach it.
+  const animate = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
   return (
     <div className="h-60 sm:h-80">
       <ResponsiveContainer width="100%" height="100%">
-        <LineChart data={data} margin={{ top: 10, right: 12, bottom: 5, left: -15 }}>
+        <LineChart data={data} margin={{ top: 10, right: 28, bottom: 5, left: -15 }}>
           <CartesianGrid stroke="var(--color-edge)" strokeDasharray="3 3" />
           <XAxis dataKey="day" minTickGap={28} tick={{ fill: 'var(--color-fog)', fontSize: 11, fontFamily: 'IBM Plex Mono' }} stroke="var(--color-edge-bright)" />
           <YAxis domain={[0, 100]} tick={{ fill: 'var(--color-fog)', fontSize: 11, fontFamily: 'IBM Plex Mono' }} stroke="var(--color-edge-bright)" />
@@ -73,6 +76,7 @@ export default function DebtChart({ audits }) {
             stroke="#bdef3f"
             strokeWidth={2}
             dot={<BandDot dataKey="overallScore" />}
+            isAnimationActive={animate}
           />
           <Line
             name="Debt score"
@@ -82,6 +86,7 @@ export default function DebtChart({ audits }) {
             strokeWidth={1.5}
             strokeDasharray="5 3"
             dot={<BandDot dataKey="debtScore" />}
+            isAnimationActive={animate}
           />
         </LineChart>
       </ResponsiveContainer>
