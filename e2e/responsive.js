@@ -71,7 +71,8 @@ async function findSeeded() {
     const audit = (p.audits || []).find((a) => a.status === 'completed');
     if (!audit || !p._count?.files) continue;
     const full = await api('GET', `/api/projects/${p.id}`);
-    return { label: 'seeded', id: p.id, auditId: audit.id, file: full.files[0].filename };
+    const files = full.files.map((f) => f.filename);
+    return { label: 'seeded', id: p.id, auditId: audit.id, file: files[0], files };
   }
   throw new Error('no seeded project with files and a completed audit (run `npm run seed`)');
 }
@@ -125,6 +126,17 @@ async function checkOverflow(page, width, name) {
       name,
       `scrollWidth ${result.scrollWidth} > ${result.limit}; ${result.who.join(' | ')}`
     );
+  }
+}
+
+// The modal overlay is fixed, so its overflow never widens the document.
+async function checkSheetOverflow(page, width, name, scope) {
+  const sheet = await page.$eval(`${scope} > div`, (el) => ({
+    scrollWidth: el.scrollWidth,
+    clientWidth: el.clientWidth,
+  }));
+  if (sheet.scrollWidth > sheet.clientWidth) {
+    fail('overflow', width, name, `modal sheet scrollWidth ${sheet.scrollWidth} > ${sheet.clientWidth}`);
   }
 }
 
@@ -242,6 +254,7 @@ async function checkBottomNav(page, width, name) {
 
 async function runChecks(page, width, name, scope) {
   await checkOverflow(page, width, name);
+  if (scope) await checkSheetOverflow(page, width, name, scope);
   await checkTargets(page, width, name, scope);
   await checkMotion(page, width, name);
   await page.screenshot({ path: `${SHOTS}/${width}-${name}.png`, fullPage: true });
@@ -292,12 +305,30 @@ const listState = (page, filename) =>
       if (!t || !t.checkVisibility()) return null;
       return {
         expanded: t.getAttribute('aria-expanded'),
-        controlled: Boolean(document.getElementById(t.getAttribute('aria-controls'))),
         listVisible: Boolean(document.querySelector(file)?.checkVisibility()),
       };
     },
     { toggle: TOGGLE, file: fileButton(filename) }
   );
+
+// Without this, a page with no issue cards would pass the size checks silently.
+async function checkIssueCards(page, width, name) {
+  const visible = await page.$$eval('button', (buttons) =>
+    buttons.some((b) => b.textContent.trim() === 'Mark resolved' && b.checkVisibility())
+  );
+  if (!visible) fail('issue-cards', width, name, 'no visible "Mark resolved" button');
+}
+
+// For widths where the list is not collapsible: the row must simply be on screen.
+async function checkRowVisible(page, width, name, filename, when) {
+  const visible = await page.evaluate((selector) => {
+    const el = document.querySelector(selector);
+    if (!el?.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })) return false;
+    const r = el.getBoundingClientRect();
+    return r.width > 1 && r.height > 1;
+  }, fileButton(filename));
+  if (!visible) fail('file-toggle', width, name, `file row not visible ${when} opening a file`);
+}
 
 async function projectView(page, width, project) {
   const name = `project-${project.label}`;
@@ -311,11 +342,20 @@ async function projectView(page, width, project) {
       if (before.expanded !== 'true' || !before.listVisible) {
         fail('file-toggle', width, name, `list not open by default (aria-expanded=${before.expanded}, visible=${before.listVisible})`);
       }
-      if (!before.controlled) {
-        fail('file-toggle', width, name, 'aria-controls does not reference an element');
+      const missing = await page.evaluate(
+        ({ toggle, rows }) => {
+          const id = document.querySelector(toggle).getAttribute('aria-controls');
+          const list = document.getElementById(id);
+          return rows.filter((row) => !list?.contains(document.querySelector(row))).length;
+        },
+        { toggle: TOGGLE, rows: project.files.map(fileButton) }
+      );
+      if (missing) {
+        fail('file-toggle', width, name, `aria-controls element does not contain ${missing} of ${project.files.length} file rows`);
       }
     }
   }
+  if (!collapsible) await checkRowVisible(page, width, name, project.file, 'before');
   // Measure with the list open, then with a file open.
   await runChecks(page, width, `${name}-list`);
 
@@ -325,6 +365,8 @@ async function projectView(page, width, project) {
   await page.waitForSelector('pre code', { timeout: 10000 });
   await settle(page);
   await runChecks(page, width, name);
+  if (project.label === 'long-name') await checkIssueCards(page, width, name);
+  if (!collapsible) await checkRowVisible(page, width, name, project.file, 'after');
 
   if (collapsible && before) {
     const after = await listState(page, project.file);
@@ -399,6 +441,7 @@ async function runWidth(browser, width, session, projects) {
       await open(page, url, text, selector);
       await runChecks(page, width, name);
       await checkBottomNav(page, width, name);
+      if (name === 'report-long-name') await checkIssueCards(page, width, name);
     });
 
   await visit('dashboard', '/', 'Projects', 'a[href^="/projects/"]');
@@ -447,7 +490,8 @@ function report() {
       headless: 'new',
       args: ['--no-sandbox'],
     });
-    const projects = [seeded, { label: 'long-name', id: tempId, auditId, file: LONG_NAME }];
+    const files = TEMP_FILES.map((f) => f.filename);
+    const projects = [seeded, { label: 'long-name', id: tempId, auditId, file: LONG_NAME, files }];
     for (const width of WIDTHS) {
       await runWidth(browser, width, session, projects);
       console.log(`checked ${width}px`);
