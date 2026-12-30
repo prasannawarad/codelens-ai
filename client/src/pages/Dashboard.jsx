@@ -37,23 +37,30 @@ function ScoreRing({ score, size = 46 }) {
   const c = 2 * Math.PI * r;
   const v = score == null ? 0 : (Math.min(100, Math.max(0, score)) / 100) * c;
   return (
-    <div className="relative shrink-0" style={{ width: size, height: size }} title="Debt score — higher is better">
-      <svg width={size} height={size} className="-rotate-90">
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--color-edge)" strokeWidth="3" />
-        <circle
-          cx={size / 2}
-          cy={size / 2}
-          r={r}
-          fill="none"
-          stroke={band.hex}
-          strokeWidth="3"
-          strokeLinecap="round"
-          strokeDasharray={`${v} ${c - v}`}
-        />
-      </svg>
-      <span className="absolute inset-0 flex items-center justify-center font-mono text-[13px] font-semibold text-snow">
-        {score != null ? Math.round(score) : '—'}
-      </span>
+    <div className="flex shrink-0 flex-col items-center gap-1" title="Debt score — higher is better">
+      <div className="relative" style={{ width: size, height: size }}>
+        <svg width={size} height={size} className="-rotate-90">
+          <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--color-edge)" strokeWidth="3" />
+          <circle
+            cx={size / 2}
+            cy={size / 2}
+            r={r}
+            fill="none"
+            stroke={band.hex}
+            strokeWidth="3"
+            strokeLinecap="round"
+            strokeDasharray={`${v} ${c - v}`}
+          />
+        </svg>
+        <span className="absolute inset-0 flex items-center justify-center font-mono text-[13px] font-semibold text-snow">
+          {score != null ? Math.round(score) : '—'}
+        </span>
+      </div>
+      {score != null && (
+        <span className={`font-mono text-[9px] font-medium uppercase leading-none tracking-[0.1em] ${band.text}`}>
+          {band.name}
+        </span>
+      )}
     </div>
   );
 }
@@ -153,7 +160,7 @@ export default function Dashboard() {
     <div>
       <div className="rise mb-7 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl font-semibold tracking-tight text-snow">
+          <h1 className="font-display text-[clamp(1.375rem,1.1rem+1.2vw,1.5rem)] font-semibold leading-[1.333] tracking-tight text-snow">
             Projects
           </h1>
           <p className="mt-1 text-sm text-fog">

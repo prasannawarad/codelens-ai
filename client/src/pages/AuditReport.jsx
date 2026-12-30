@@ -8,7 +8,7 @@ import IssueCard from '../components/IssueCard';
 import AuditProgress from '../components/AuditProgress';
 import Skeleton from '../components/Skeleton';
 import { useToast } from '../components/Toaster';
-import { SEVERITY_ORDER, timeAgo } from '../lib/score';
+import { SEVERITY_META, SEVERITY_ORDER, timeAgo } from '../lib/score';
 
 const CATEGORIES = ['bug', 'security', 'performance', 'style', 'debt'];
 
@@ -157,7 +157,7 @@ export default function AuditReport() {
     <div>
       <div className="rise mb-6 flex flex-wrap items-center gap-3">
         <div>
-          <h1 className="font-display text-[22px] font-semibold tracking-tight text-snow">
+          <h1 className="font-display text-[clamp(1.25rem,1rem+1.2vw,1.375rem)] font-semibold tracking-tight text-snow">
             Audit report
           </h1>
           <p className="mt-0.5 text-sm text-fog">
@@ -177,14 +177,14 @@ export default function AuditReport() {
             incremental — {audit.analyzedFileCount} analyzed, {audit.reusedFileCount} reused
           </span>
         )}
-        <div className="ml-auto flex items-center gap-2">
+        <div className="grid w-full grid-cols-2 gap-2 sm:ml-auto sm:flex sm:w-auto sm:items-center">
           <button onClick={exportMarkdown} className="btn-ghost" title="Download the PR-comment markdown">
             Export .md
           </button>
           <button onClick={exportJson} className="btn-ghost" title="Download the full audit as JSON">
             Export .json
           </button>
-          <Link to={`/projects/${audit.projectId}/timeline`} className="btn-ghost">
+          <Link to={`/projects/${audit.projectId}/timeline`} className="btn-ghost col-span-2">
             Timeline
           </Link>
         </div>
@@ -215,7 +215,7 @@ export default function AuditReport() {
 
       <div className="rise mb-6 grid grid-cols-1 gap-3 lg:grid-cols-[260px_1fr]" style={{ animationDelay: '60ms' }}>
         <div className="panel flex flex-col items-center justify-center gap-1 p-5 sm:p-6">
-          <ScoreGauge score={audit.overallScore} size={150} strokeWidth={11} showBand />
+          <ScoreGauge score={audit.overallScore} size={150} strokeWidth={11} />
           <span className="microlabel mt-2">Overall score</span>
         </div>
         <div className="panel flex flex-col p-5 sm:p-6">
@@ -244,7 +244,7 @@ export default function AuditReport() {
         <h2 className="font-display text-lg font-semibold tracking-tight text-snow">
           Issues <span className="font-mono text-sm font-normal text-fog">({audit.totalIssues})</span>
         </h2>
-        <div className="flex w-full flex-wrap items-center gap-1.5 sm:ml-auto sm:w-auto">
+        <div className="flex w-full min-w-0 flex-wrap items-center gap-1.5 sm:ml-auto sm:w-auto">
           {CATEGORIES.map((cat) => (
             <button
               key={cat}
@@ -262,7 +262,7 @@ export default function AuditReport() {
             <select
               value={fileFilter || ''}
               onChange={(e) => setFileFilter(e.target.value || null)}
-              className="min-h-[32px] max-w-full rounded-md border border-edge bg-ink-900 px-2 py-0.5 font-mono text-[11px] text-mist"
+              className="min-h-[32px] min-w-0 max-w-full rounded-md border border-edge bg-ink-900 px-2 py-0.5 font-mono text-[11px] text-mist"
             >
               <option value="">all files</option>
               {files.map((f) => (
@@ -285,7 +285,8 @@ export default function AuditReport() {
         {bySeverity.map(([sev, list]) => (
           <div key={sev}>
             <h3 className="microlabel mb-2">
-              {sev} · {list.length}
+              <span aria-hidden="true">{SEVERITY_META[sev].glyph}</span> {SEVERITY_META[sev].label} ·{' '}
+              {list.length}
             </h3>
             <div className="grid grid-cols-1 gap-2 lg:grid-cols-2">
               {list.map((issue) => (

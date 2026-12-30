@@ -18,13 +18,11 @@ export function ToastProvider({ children }) {
       {/* Below md, clear the 56px bottom tab bar and the safe-area inset. */}
       <div className="pointer-events-none fixed inset-x-3 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-[60] flex flex-col gap-2 md:bottom-5 md:left-auto md:right-5 md:w-80">
         {toasts.map((t) => (
-          <div
-            key={t.id}
-            className={`rise pointer-events-auto break-words shadow-2xl ${
-              t.kind === 'error' ? 'alert-error' : 'alert-ok'
-            }`}
-          >
-            {t.message}
+          // The alert tints are translucent, so an opaque layer sits behind them.
+          <div key={t.id} className="rise pointer-events-auto rounded-lg bg-ink-900 shadow-2xl">
+            <div className={`break-words ${t.kind === 'error' ? 'alert-error' : 'alert-ok'}`}>
+              {t.message}
+            </div>
           </div>
         ))}
       </div>

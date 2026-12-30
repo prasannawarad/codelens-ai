@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import api, { apiError } from '../api/client';
 import DebtChart from '../components/DebtChart';
+import Skeleton from '../components/Skeleton';
 import { timeAgo, scoreBand, statusClass } from '../lib/score';
 
 export default function DebtTimeline() {
@@ -19,13 +20,21 @@ export default function DebtTimeline() {
   const rows = (audits || []).slice().reverse();
 
   if (error) return <p className="alert-error">{error}</p>;
-  if (!audits) return <p className="text-sm text-fog">Loading…</p>;
+  if (!audits) {
+    return (
+      <div className="space-y-6" role="status" aria-label="Loading audit history">
+        <Skeleton className="h-12 w-full max-w-md" />
+        <Skeleton className="h-72" />
+        <Skeleton className="h-48" />
+      </div>
+    );
+  }
 
   return (
     <div>
       <div className="rise mb-6 flex flex-wrap items-center gap-3">
         <div>
-          <h1 className="font-display text-[22px] font-semibold tracking-tight text-snow">
+          <h1 className="font-display text-[clamp(1.25rem,1rem+1.2vw,1.375rem)] font-semibold tracking-tight text-snow">
             Debt timeline
           </h1>
           <p className="mt-0.5 text-sm text-fog">
