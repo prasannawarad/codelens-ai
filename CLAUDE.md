@@ -18,6 +18,7 @@ cd client && npm run build    # must stay clean
 cd server && npx prisma migrate dev   # after schema changes (migrations are committed)
 docker compose up --build    # full stack in containers (demo mode)
 cd e2e && npm test            # browser flow (stack must be running)
+cd e2e && npm run test:responsive  # layout/touch/motion check at 360-1280px (needs seeded demo account; not in CI)
 ```
 
 ## Architecture (the parts that bite)
@@ -65,6 +66,10 @@ Homebrew Postgres (`postgresql://prasannawarad@localhost:5432/codelens`) and loc
   `gemini.js` can break it.
 - `server/openapi.yaml` is the API contract artifact — update it with route changes.
 - Docker server image needs `apk add openssl` (Prisma engines) — already in the Dockerfile.
+
+- Below 768px an unlayered rule in `client/src/index.css` gives every button/select/summary
+  a 44px minimum; it deliberately beats Tailwind sizing utilities.
+- Score bands, severity glyphs and colors come only from `client/src/lib/score.js`.
 
 ## What does NOT exist
 
