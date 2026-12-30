@@ -54,6 +54,7 @@
 - [ ] ScoreGauge shows the band label by default and has a soft glow in the band color; no glow or label when the score is null. The small sub-score gauges must stay legible.
 - [ ] The Dashboard project ring shows its band name as text.
 - [ ] AuditReport action buttons wrap to a full-width grid on mobile; page headings scale with `clamp()`; severity group headings include the glyph.
+- [ ] The AuditReport file filter select never exceeds its container, even with an 80+ character filename (it overflows at 768px today).
 
 ### Task 5: Verification
 
