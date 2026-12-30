@@ -18,6 +18,10 @@ const MOBILE_BELOW = 768; // touch-target and input font rules apply under this
 const COLLAPSE_BELOW = 1024; // file list is collapsible under this
 const NAV_WIDTH = 390; // bottom nav, file toggle and reduced motion checks
 const TOGGLE = 'button[aria-expanded][aria-controls]';
+const DESKTOP_WIDTH = 1280; // keyboard focus check
+// Temporary project name prefix; the full name is long with nothing to wrap on.
+const TEMP_PREFIX = 'tmpResponsive';
+const tempName = () => `${TEMP_PREFIX}${'UnbrokenProjectName'.repeat(4)}${Date.now()}`;
 
 // Over 80 characters with nothing to wrap on.
 const LONG_NAME = `src/${'veryLongUnbrokenModuleName'.repeat(4)}.js`;
@@ -67,17 +71,34 @@ async function waitForAudit(auditId) {
 async function findSeeded() {
   const projects = await api('GET', '/api/projects');
   for (const p of projects) {
-    if (p.name.startsWith('tmp-responsive-')) continue;
+    if (p.name.startsWith(TEMP_PREFIX)) continue;
     const audit = (p.audits || []).find((a) => a.status === 'completed');
     if (!audit || !p._count?.files) continue;
     const full = await api('GET', `/api/projects/${p.id}`);
     const files = full.files.map((f) => f.filename);
-    return { label: 'seeded', id: p.id, auditId: audit.id, file: files[0], files };
+    const history = await api('GET', `/api/projects/${p.id}/audits`);
+    const completed = history.filter((a) => a.status === 'completed').length;
+    return { label: 'seeded', id: p.id, auditId: audit.id, file: files[0], files, completed };
   }
   throw new Error('no seeded project with files and a completed audit (run `npm run seed`)');
 }
 
 // --- in-page helpers ------------------------------------------------------
+
+// Recharts draws lines from JavaScript: dots appear only once a line has been
+// drawn, and until then a long dash gap hides the rest of the path.
+function chartState() {
+  return [...document.querySelectorAll('.recharts-line')].map((line) => {
+    const path = line.querySelector('.recharts-line-curve');
+    const dash = (path?.getAttribute('stroke-dasharray') || '').split(/[\s,]+/).map(parseFloat);
+    const gaps = dash.filter((v, i) => i % 2 === 1);
+    return {
+      dots: line.querySelectorAll('.recharts-line-dots circle').length,
+      hidden: Math.round(Math.max(0, ...gaps)),
+    };
+  });
+}
+const chartDrawn = (lines) => lines.every((l) => l.dots > 0 && l.hidden <= 6);
 
 // Loading is done and every finite entry animation/transition has finished.
 async function settle(page) {
@@ -92,6 +113,7 @@ async function settle(page) {
         ),
     { timeout: 10000 }
   );
+  await page.waitForFunction(`(${chartDrawn})((${chartState})())`, { timeout: 10000 });
 }
 
 async function checkOverflow(page, width, name) {
@@ -147,7 +169,7 @@ async function checkTargets(page, width, name, scope) {
     const root = scope ? document.querySelector(scope) : document.body;
     const textInput =
       'input:not([type]), input[type=text], input[type=email], input[type=password], input[type=search], input[type=url], input[type=tel], input[type=number], textarea';
-    const selector = `button, select, summary, nav a, a.btn-ghost, a.btn-primary, ${textInput}`;
+    const selector = `button, select, summary, nav a, a.btn-ghost, a.btn-primary, label:has(input[type=checkbox]), ${textInput}`;
     const out = [];
     for (const el of root.querySelectorAll(selector)) {
       if (!el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })) continue;
@@ -330,6 +352,130 @@ async function checkRowVisible(page, width, name, filename, when) {
   if (!visible) fail('file-toggle', width, name, `file row not visible ${when} opening a file`);
 }
 
+async function checkSeverityFilters(page, width, name) {
+  const read = () =>
+    page.$$eval('main button', (buttons) =>
+      buttons
+        .map((b) => ({
+          match: b.textContent.trim().match(/^([^A-Za-z]*)(critical|high|medium|low)$/i),
+          pressed: b.getAttribute('aria-pressed'),
+          visible: b.checkVisibility(),
+        }))
+        .filter((b) => b.match && b.visible)
+        .map((b) => ({ glyph: b.match[1].trim(), label: b.match[2].toLowerCase(), pressed: b.pressed }))
+    );
+  const chips = await read();
+  if (chips.length !== 4) {
+    fail('severity-filter', width, name, `found ${chips.length} of 4 labelled severity filters`);
+    return;
+  }
+  for (const c of chips) {
+    if (!['true', 'false'].includes(c.pressed)) {
+      fail('severity-filter', width, name, `"${c.label}" has no aria-pressed`);
+    }
+    if (!/[\u25cf\u25b2\u25c6\u25cb]/.test(c.glyph)) {
+      fail('severity-filter', width, name, `"${c.label}" shows no glyph`);
+    }
+  }
+  // aria-pressed must follow the click, then go back.
+  for (const want of ['true', 'false']) {
+    await page.$$eval('main button[aria-pressed]', (buttons) =>
+      buttons.find((b) => /critical$/i.test(b.textContent.trim()))?.click()
+    );
+    await settle(page);
+    const got = (await read()).find((c) => c.label === 'critical')?.pressed;
+    if (got !== want) {
+      fail('severity-filter', width, name, `after click "critical" aria-pressed=${got}, wanted ${want}`);
+    }
+  }
+}
+
+// Delete buttons may be revealed on hover; keyboard users must see them too.
+async function checkDeleteFocus(page, width, name, filename) {
+  await page.focus(fileButton(filename));
+  await page.keyboard.press('Tab'); // real key press, so :focus-visible applies
+  await settle(page);
+  const result = await page.evaluate((selector) => {
+    const el = document.activeElement;
+    const row = document.querySelector(selector)?.parentElement;
+    const isDelete = row?.contains(el) && /delete/i.test(el.getAttribute('aria-label') || el.title);
+    let opacity = 1;
+    for (let a = el; a; a = a.parentElement) opacity *= parseFloat(getComputedStyle(a).opacity);
+    return { isDelete, opacity };
+  }, fileButton(filename));
+  if (!result.isDelete) {
+    fail('focus-visible', width, name, 'Tab from the file name did not reach its delete button');
+  } else if (result.opacity < 0.999) {
+    fail('focus-visible', width, name, `focused delete button has opacity ${+result.opacity.toFixed(2)}`);
+  }
+  await page.evaluate(() => document.activeElement.blur());
+}
+
+// Resolves one issue to raise a toast, measures it against the bar, then reopens.
+async function checkToast(page, width, name) {
+  await clickText(page, 'button', 'Mark resolved');
+  const message = 'Issue marked resolved';
+  await page.waitForFunction((t) => document.body.textContent.includes(t), { timeout: 10000 }, message);
+  await settle(page);
+  const result = await page.evaluate((text) => {
+    const toast = [...document.querySelectorAll('div')].find(
+      (d) => d.children.length === 0 && d.textContent.trim() === text
+    );
+    const nav = document.querySelector('nav[aria-label="Primary"]');
+    if (!toast?.checkVisibility() || !nav?.checkVisibility()) return null;
+    const t = toast.getBoundingClientRect();
+    return { top: t.top, bottom: t.bottom, bar: nav.getBoundingClientRect().top };
+  }, message);
+  await page.screenshot({ path: `${SHOTS}/${width}-${name}-toast.png` });
+  if (!result) {
+    fail('toast', width, name, 'toast or bottom nav not visible');
+  } else if (result.bottom > result.bar + 0.5 || result.top < 0) {
+    fail('toast', width, name, `toast spans ${result.top.toFixed(1)}-${result.bottom.toFixed(1)}, bar top ${result.bar.toFixed(1)}`);
+  }
+  await clickText(page, 'button', 'Reopen');
+  await settle(page);
+}
+
+// With reduced motion the chart must be complete from the moment it renders.
+async function checkChartMotion(page, width, project) {
+  const name = `timeline-${project.label}-reduced`;
+  await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
+  try {
+    await page.goto(`${APP}/projects/${project.id}/timeline`, { waitUntil: 'domcontentloaded' });
+    await page.waitForFunction(
+      () => document.querySelectorAll('.recharts-line-curve').length === 2,
+      { timeout: 15000, polling: 'mutation' }
+    );
+    // The first frame looks complete even when an animation is about to start,
+    // so watch for a while and keep the worst state of each line.
+    const lines = await page.evaluate(`new Promise((resolve) => {
+      const worst = (${chartState})();
+      const end = performance.now() + 600;
+      const sample = () => {
+        (${chartState})().forEach((l, i) => {
+          worst[i].dots = Math.min(worst[i].dots, l.dots);
+          worst[i].hidden = Math.max(worst[i].hidden, l.hidden);
+        });
+        if (performance.now() < end) requestAnimationFrame(sample);
+        else resolve(worst);
+      };
+      requestAnimationFrame(sample);
+    })`);
+    if (lines.some((l) => l.dots !== project.completed || l.hidden > 6)) {
+      fail(
+        'reduced-motion',
+        width,
+        name,
+        `chart drawn progressively: ${lines
+          .map((l) => `${l.dots}/${project.completed} dots, ${l.hidden}px of path hidden`)
+          .join('; ')}`
+      );
+    }
+  } finally {
+    await page.emulateMediaFeatures([]);
+  }
+}
+
 async function projectView(page, width, project) {
   const name = `project-${project.label}`;
   await open(page, `/projects/${project.id}`, 'Run audit', 'h1');
@@ -365,6 +511,8 @@ async function projectView(page, width, project) {
   await page.waitForSelector('pre code', { timeout: 10000 });
   await settle(page);
   await runChecks(page, width, name);
+  await checkSeverityFilters(page, width, name);
+  if (width === DESKTOP_WIDTH) await checkDeleteFocus(page, width, name, project.file);
   if (project.label === 'long-name') await checkIssueCards(page, width, name);
   if (!collapsible) await checkRowVisible(page, width, name, project.file, 'after');
 
@@ -387,6 +535,7 @@ async function projectView(page, width, project) {
     }
   }
   await checkBottomNav(page, width, name);
+  if (width === NAV_WIDTH && project.label === 'long-name') await checkToast(page, width, name);
 }
 
 async function modals(page, width, project) {
@@ -397,6 +546,14 @@ async function modals(page, width, project) {
     await page.waitForSelector(`${dialog} form`);
     await settle(page);
     await runChecks(page, width, 'modal-new-project', dialog);
+  });
+  // Opened only, never submitted: submitting would call GitHub.
+  await step(width, 'modal-import-github', async () => {
+    await open(page, `/projects/${project.id}`, 'Run audit', 'h1');
+    await clickText(page, 'button', 'Import GitHub');
+    await page.waitForSelector(`${dialog} form`);
+    await settle(page);
+    await runChecks(page, width, 'modal-import-github', dialog);
   });
   await step(width, 'modal-add-files', async () => {
     await open(page, `/projects/${project.id}`, 'Run audit', 'h1');
@@ -448,7 +605,10 @@ async function runWidth(browser, width, session, projects) {
   for (const p of projects) {
     await step(width, `project-${p.label}`, () => projectView(page, width, p));
     await visit(`report-${p.label}`, `/audits/${p.auditId}`, 'Audit report', 'h1');
-    await visit(`timeline-${p.label}`, `/projects/${p.id}/timeline`, 'Audit history', 'h1');
+    await visit(`timeline-${p.label}`, `/projects/${p.id}/timeline`, 'Audit history', '.recharts-line');
+  }
+  if (width === NAV_WIDTH) {
+    await step(width, 'timeline-seeded-reduced', () => checkChartMotion(page, width, projects[0]));
   }
   await visit('settings', '/settings', 'Queue waiting', 'input[disabled]');
   await modals(page, width, projects[0]);
@@ -478,7 +638,7 @@ function report() {
   let tempId;
   let browser;
   try {
-    const temp = await api('POST', '/api/projects', { name: `tmp-responsive-${Date.now()}` });
+    const temp = await api('POST', '/api/projects', { name: tempName() });
     tempId = temp.id;
     await api('POST', `/api/projects/${tempId}/files`, TEMP_FILES);
     const { auditId } = await api('POST', `/api/projects/${tempId}/audits`, { incremental: false });
