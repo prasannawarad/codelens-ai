@@ -56,6 +56,7 @@
 - [ ] The Dashboard project ring shows its band name as text.
 - [ ] AuditReport action buttons wrap to a full-width grid on mobile; page headings scale with `clamp()`; severity group headings include the glyph.
 - [ ] The AuditReport file filter select never exceeds its container, even with an 80+ character filename (it overflows at 768px today).
+- [ ] Toasts have an opaque backing so content underneath never shows through the text.
 
 ### Task 5: Verification
 
