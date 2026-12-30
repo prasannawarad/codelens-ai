@@ -45,6 +45,7 @@
 - [ ] Open-file tabs scroll horizontally with scroll snap; tab close buttons get an accessible name.
 - [ ] Severity filter chips render the `SEVERITY_META` glyph and label and expose `aria-pressed`.
 - [ ] The file filter input is 16px below `md`; the empty-viewer hint does not say "on the left" on small screens; long repo and project names never overflow.
+- [ ] Toasts (`client/src/components/Toaster.jsx`) sit above the bottom tab bar and safe-area inset below `md`, never covering it.
 
 ### Task 4: Report, dashboard, skeletons and gauge
 
