@@ -3,7 +3,7 @@ import Brand, { LensMark } from './Brand';
 // Split-panel auth chrome: brand story on the left, form on the right.
 export default function AuthLayout({ children }) {
   return (
-    <div className="grid min-h-screen lg:grid-cols-[1.1fr_1fr]">
+    <div className="grid min-h-dvh lg:grid-cols-[1.1fr_1fr]">
       <aside className="relative hidden flex-col justify-between overflow-hidden border-r border-edge p-10 lg:flex">
         <div
           className="pointer-events-none absolute inset-0"
@@ -43,8 +43,11 @@ export default function AuthLayout({ children }) {
       </aside>
       <div className="flex items-center justify-center px-5 py-10">
         <div className="w-full max-w-sm">
-          <div className="mb-7 lg:hidden">
+          <div className="panel mb-7 px-4 py-3.5 lg:hidden">
             <Brand />
+            <p className="font-display mt-2 text-base font-semibold tracking-tight text-snow">
+              Put your codebase under the lens.
+            </p>
           </div>
           {children}
         </div>

@@ -21,6 +21,18 @@ const NAV_ITEMS = [
   },
 ];
 
+const SIGN_OUT_ICON = 'M9 4H5v16h4M16 8l4 4-4 4M20 12H9';
+const TAB_CLASS =
+  'flex min-h-[56px] flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors';
+
+function TabIcon({ d }) {
+  return (
+    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d={d} />
+    </svg>
+  );
+}
+
 function Shell({ children }) {
   const { user, logout } = useAuth();
   const navClass = ({ isActive }) =>
@@ -30,8 +42,8 @@ function Shell({ children }) {
         : 'text-fog hover:text-mist'
     }`;
   return (
-    <div className="min-h-screen">
-      <header className="sticky top-0 z-40 border-b border-edge bg-ink-950/80 backdrop-blur-md">
+    <div className="min-h-dvh">
+      <header className="sticky top-0 z-40 border-b border-edge bg-ink-950/80 pt-[env(safe-area-inset-top)] backdrop-blur-md">
         <div className="mx-auto flex h-[57px] max-w-7xl items-center gap-4 px-4 md:gap-7 md:px-5">
           <Link to="/" className="shrink-0">
             <Brand />
@@ -44,38 +56,36 @@ function Shell({ children }) {
             ))}
           </nav>
           <div className="ml-auto flex items-center gap-3">
-            <span className="hidden items-center gap-2 rounded-full border border-edge px-3 py-1 font-mono text-xs text-fog sm:inline-flex">
+            <span className="hidden items-center gap-2 rounded-full border border-edge px-3 py-1 font-mono text-xs text-fog md:inline-flex">
               <span className="h-1.5 w-1.5 rounded-full bg-volt-400" />
               {user?.name}
             </span>
-            <button onClick={logout} className="btn-ghost btn-sm">
+            <button onClick={logout} className="btn-ghost btn-sm hidden md:inline-flex">
               Sign out
             </button>
           </div>
         </div>
       </header>
-      <main className="mx-auto max-w-7xl px-4 py-6 pb-28 md:px-5 md:py-8 md:pb-8">{children}</main>
+      <main className="mx-auto max-w-7xl px-4 py-6 pb-[calc(7rem+env(safe-area-inset-bottom))] md:px-5 md:py-8 md:pb-[calc(2rem+env(safe-area-inset-bottom))]">{children}</main>
       <nav
         aria-label="Primary"
-        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-2 border-t border-edge bg-ink-950/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-3 border-t border-edge bg-ink-950/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden"
       >
         {NAV_ITEMS.map(({ to, label, end, icon: d }) => (
           <NavLink
             key={to}
             to={to}
             end={end}
-            className={({ isActive }) =>
-              `flex min-h-[56px] flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors ${
-                isActive ? 'text-volt-400' : 'text-fog'
-              }`
-            }
+            className={({ isActive }) => `${TAB_CLASS} ${isActive ? 'text-volt-400' : 'text-fog'}`}
           >
-            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d={d} />
-            </svg>
+            <TabIcon d={d} />
             {label}
           </NavLink>
         ))}
+        <button type="button" onClick={logout} className={`${TAB_CLASS} text-fog`}>
+          <TabIcon d={SIGN_OUT_ICON} />
+          Sign out
+        </button>
       </nav>
     </div>
   );

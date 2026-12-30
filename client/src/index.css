@@ -132,14 +132,22 @@ body {
   animation: gauge-pulse 1.6s ease-in-out infinite;
 }
 
-/* Mobile: avoid iOS input zoom, tap-highlight flash, and overscroll glow */
+/* Mobile: avoid iOS input zoom and give every control a 44px touch target.
+   Deliberately unlayered so it wins over per-component sizing utilities. */
 @media (max-width: 767px) {
   .field {
     font-size: 16px;
   }
+  button,
+  select,
+  summary,
+  .field,
   .btn-primary,
-  .btn-ghost:not(.btn-sm) {
+  .btn-ghost {
     min-height: 44px;
+  }
+  button {
+    min-width: 44px;
   }
 }
 

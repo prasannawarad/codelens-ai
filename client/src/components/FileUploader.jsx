@@ -106,7 +106,7 @@ export default function FileUploader({ projectId, onClose, onAdded }) {
             value={content}
             onChange={(e) => setContent(e.target.value)}
             rows={12}
-            className="field mb-4 font-mono !text-xs leading-relaxed"
+            className="field mb-4 font-mono leading-relaxed md:!text-xs"
           />
           <button type="submit" disabled={busy} className="btn-primary">
             {busy ? 'Adding…' : 'Add file'}
