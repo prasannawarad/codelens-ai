@@ -4,7 +4,8 @@
   "private": true,
   "description": "Browser end-to-end flow: register → project → files → audit → report → resolve → timeline",
   "scripts": {
-    "test": "node flow.js"
+    "test": "node flow.js",
+    "test:responsive": "node responsive.js"
   },
   "dependencies": {
     "puppeteer-core": "^23.11.1"
