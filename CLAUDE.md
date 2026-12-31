@@ -47,8 +47,10 @@ cd e2e && npm run test:responsive  # layout/touch/motion check at 360-1280px (ne
 `server/.env.example` and `client/.env.example` list everything. Local dev uses
 Homebrew Postgres (`postgresql://prasannawarad@localhost:5432/codelens`) and local Redis.
 
-## Deployment (live)
+## Deployment (client live, API offline)
 
+- **The Railway API is down (404 as of 2026-12-31)**, so the hosted client loads but nobody can
+  sign in. Update this note and the README demo line when it is restored.
 - Client: https://codelens-ai-olive.vercel.app (Vercel project `codelens-ai`). Its Root
   Directory is `.`, so **git-push deploys are driven by the root `vercel.json`**
   (installs/builds in `client/`, serves `client/dist`); `client/vercel.json` only applies
@@ -56,7 +58,7 @@ Homebrew Postgres (`postgresql://prasannawarad@localhost:5432/codelens`) and loc
 - API + worker + Postgres + Redis: Railway project `codelens-ai`, deployed via
   `railway up --service api|worker` with `RAILWAY_DOCKERFILE_PATH=Dockerfile.railway`
   (the CLI uploads the git root, so `server/Dockerfile` is ignored there).
-- Live stack runs `GEMINI_API_KEY=demo`; swap the Railway variable for real AI analysis.
+- The Railway stack was set up with `GEMINI_API_KEY=demo`; swap the Railway variable for real AI analysis.
 
 ## Gotchas added later
 
