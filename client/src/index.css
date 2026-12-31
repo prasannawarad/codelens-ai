@@ -27,6 +27,8 @@
 
 html {
   color-scheme: dark;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
@@ -90,6 +92,24 @@ body {
   .field {
     @apply w-full rounded-lg border border-edge bg-ink-950 px-3 py-2 text-sm text-snow placeholder:text-fog/60 transition-colors focus:border-volt-500 focus:outline-none;
   }
+  /* Severity chip shape; color comes from SEVERITY_META in lib/score.js. */
+  .chip {
+    @apply rounded border px-1.5 py-0.5 font-mono text-[10.5px] uppercase;
+  }
+  /* Page gutter that widens to clear a landscape notch. */
+  .safe-x {
+    --gutter: 1rem;
+    padding-left: max(var(--gutter), env(safe-area-inset-left));
+    padding-right: max(var(--gutter), env(safe-area-inset-right));
+  }
+  @media (min-width: 48rem) {
+    .safe-x {
+      --gutter: 1.25rem;
+    }
+  }
+  .btn-sm {
+    @apply px-3 py-1.5 text-xs;
+  }
   .alert-error {
     @apply rounded-lg border border-red-500/25 bg-red-500/10 px-3 py-2 text-sm text-red-400;
   }
@@ -113,6 +133,29 @@ body {
   animation: rise-in 560ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
+/* Loading placeholder: a highlight band travelling across the panel. */
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+.skeleton {
+  background-color: var(--color-ink-850);
+  background-image: linear-gradient(90deg, transparent 30%, var(--color-edge) 50%, transparent 70%);
+  background-size: 200% 100%;
+  animation: shimmer 1.6s linear infinite;
+}
+/* A flat block, not a highlight frozen part-way across. */
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    background-image: none;
+    animation: none;
+  }
+}
+
 /* Gauge arc sweep */
 @keyframes gauge-pulse {
   0%,
@@ -125,4 +168,34 @@ body {
 }
 .pulse-dot {
   animation: gauge-pulse 1.6s ease-in-out infinite;
+}
+
+/* Mobile: avoid iOS input zoom and give every control a 44px touch target.
+   Deliberately unlayered so it wins over per-component sizing utilities. */
+@media (max-width: 767px) {
+  .field {
+    font-size: 16px;
+  }
+  button,
+  select,
+  summary,
+  .field,
+  .btn-primary,
+  .btn-ghost {
+    min-height: 44px;
+  }
+  button {
+    min-width: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
 }

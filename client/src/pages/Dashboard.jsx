@@ -37,23 +37,30 @@ function ScoreRing({ score, size = 46 }) {
   const c = 2 * Math.PI * r;
   const v = score == null ? 0 : (Math.min(100, Math.max(0, score)) / 100) * c;
   return (
-    <div className="relative shrink-0" style={{ width: size, height: size }} title="Debt score — higher is better">
-      <svg width={size} height={size} className="-rotate-90">
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--color-edge)" strokeWidth="3" />
-        <circle
-          cx={size / 2}
-          cy={size / 2}
-          r={r}
-          fill="none"
-          stroke={band.hex}
-          strokeWidth="3"
-          strokeLinecap="round"
-          strokeDasharray={`${v} ${c - v}`}
-        />
-      </svg>
-      <span className="absolute inset-0 flex items-center justify-center font-mono text-[13px] font-semibold text-snow">
-        {score != null ? Math.round(score) : '—'}
-      </span>
+    <div className="flex shrink-0 flex-col items-center gap-1" title="Debt score — higher is better">
+      <div className="relative" style={{ width: size, height: size }}>
+        <svg width={size} height={size} className="-rotate-90">
+          <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--color-edge)" strokeWidth="3" />
+          <circle
+            cx={size / 2}
+            cy={size / 2}
+            r={r}
+            fill="none"
+            stroke={band.hex}
+            strokeWidth="3"
+            strokeLinecap="round"
+            strokeDasharray={`${v} ${c - v}`}
+          />
+        </svg>
+        <span className="absolute inset-0 flex items-center justify-center font-mono text-[13px] font-semibold text-snow">
+          {score != null ? Math.round(score) : '—'}
+        </span>
+      </div>
+      {score != null && (
+        <span className={`font-mono text-[9px] font-medium uppercase leading-none tracking-[0.1em] ${band.text}`}>
+          {band.name}
+        </span>
+      )}
     </div>
   );
 }
@@ -146,37 +153,38 @@ export default function Dashboard() {
   const stats = [
     ['Projects', projects?.length ?? '—', 'workspaces under the lens'],
     ['Avg score', avgScore ?? '—', 'across recent completed audits'],
-    ['Open issues', projects ? openIssues : '—', `${criticals} critical in latest audits`],
+    ['Open issues', projects ? openIssues : '—', `${criticals} critical in latest audits`, `${criticals} critical`],
   ];
 
   return (
     <div>
       <div className="rise mb-7 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-[26px] font-semibold tracking-tight text-snow">
+          <h1 className="font-display text-[clamp(1.375rem,1.1rem+1.2vw,1.5rem)] font-semibold leading-[1.333] tracking-tight text-snow">
             Projects
           </h1>
           <p className="mt-1 text-sm text-fog">
             Each project is one codebase — its files, audit history and debt trend.
           </p>
         </div>
-        <button onClick={() => setCreating(true)} className="btn-primary">
+        <button onClick={() => setCreating(true)} className="btn-primary w-full sm:w-auto">
           <span className="font-mono text-base leading-none">+</span> New project
         </button>
       </div>
 
-      <div className="mb-7 grid grid-cols-1 gap-3 sm:grid-cols-3">
-        {stats.map(([label, value, hint], i) => (
+      <div className="mb-7 grid grid-cols-3 gap-2 sm:gap-3">
+        {stats.map(([label, value, hint, shortHint], i) => (
           <div
             key={label}
-            className="rise panel px-4 py-3.5"
+            className="rise panel min-w-0 px-3 py-3 sm:px-4 sm:py-3.5"
             style={{ animationDelay: `${i * 60}ms` }}
           >
             <p className="microlabel">{label}</p>
             <p className="mt-1.5 font-mono text-[28px] font-semibold leading-none text-snow">
               {value}
             </p>
-            <p className="mt-1.5 text-xs text-fog/80">{hint}</p>
+            <p className="mt-1.5 hidden text-xs text-fog/80 sm:block">{hint}</p>
+            {shortHint && <p className="mt-1.5 text-xs text-fog/80 sm:hidden">{shortHint}</p>}
           </div>
         ))}
       </div>
@@ -184,7 +192,11 @@ export default function Dashboard() {
       {error && <p className="alert-error mb-4">{error}</p>}
 
       {!projects && !error && (
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+        <div
+          className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3"
+          role="status"
+          aria-label="Loading projects"
+        >
           {[0, 1, 2].map((i) => (
             <Skeleton key={i} className="h-36" />
           ))}

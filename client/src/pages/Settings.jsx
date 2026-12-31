@@ -72,7 +72,7 @@ export default function Settings() {
 
   return (
     <div className="rise mx-auto max-w-3xl">
-      <h1 className="font-display text-[26px] font-semibold tracking-tight text-snow">Settings</h1>
+      <h1 className="font-display text-[clamp(1.375rem,1.1rem+1.2vw,1.625rem)] font-semibold tracking-tight text-snow">Settings</h1>
       <p className="mt-1 text-sm text-fog">Profile and integrations for your workspace.</p>
 
       {error && <p className="alert-error mt-5">{error}</p>}
