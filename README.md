@@ -159,23 +159,25 @@ Copy `.github/workflows/codelens-audit.yml` into any target repo and set three s
 | Secret | Value |
 |---|---|
 | `CODELENS_API_URL` | your deployed API base URL |
-| `CODELENS_TOKEN` | a JWT from `POST /api/auth/login` |
+| `CODELENS_TOKEN` | a JWT from `POST /api/auth/login` (expires after 7 days, so refresh it) |
 | `CODELENS_PROJECT_ID` | the CodeLens project linked to the repo |
 
-On every PR it enqueues an incremental audit (`trigger: "ci"`), polls to completion and comments the score summary on the PR.
+On every PR it enqueues an incremental audit (`trigger: "ci"`), polls to completion and comments the score summary on the PR. If any secret is missing, the audit is skipped with a notice instead of failing the PR.
 
 ## Tests & CI
 
 ```bash
-cd server && npm test    # 131 unit tests: auth, CRUD/ownership, scoring, static
+cd server && npm test    # 134 unit tests: auth, CRUD/ownership, scoring, static
                          # metrics, Gemini hardening, incremental, GitHub
                          # import, PAT encryption, audit diff, eval metrics
 cd e2e && npm test       # real-browser flow: register → project → files →
                          # audit → report → resolve → timeline (needs the
                          # stack running; CI provisions it automatically)
+cd e2e && npm run test:responsive  # layout, touch targets and reduced motion at
+                         # 360-1280px (also needs the seeded demo account)
 ```
 
-Unit tests mock Prisma, the queue and the Gemini SDK — no live services needed. CI (`.github/workflows/ci.yml`) runs three gates on every push/PR: unit tests + client build, the **eval-harness regression** (demo engine against the golden set), and the **browser e2e job** against real Postgres/Redis service containers.
+Unit tests mock Prisma, the queue and the Gemini SDK — no live services needed. CI (`.github/workflows/ci.yml`) runs three gates on every push/PR: unit tests + client build, the **eval-harness regression** (demo engine against the golden set), and the **browser e2e job** (user flow plus responsive check) against real Postgres/Redis service containers.
 
 ## Operations
 

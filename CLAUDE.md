@@ -18,7 +18,7 @@ cd client && npm run build    # must stay clean
 cd server && npx prisma migrate dev   # after schema changes (migrations are committed)
 docker compose up --build    # full stack in containers (demo mode)
 cd e2e && npm test            # browser flow (stack must be running)
-cd e2e && npm run test:responsive  # layout/touch/motion check at 360-1280px (needs seeded demo account; not in CI)
+cd e2e && npm run test:responsive  # layout/touch/motion check at 360-1280px (needs seeded demo account)
 ```
 
 ## Architecture (the parts that bite)
