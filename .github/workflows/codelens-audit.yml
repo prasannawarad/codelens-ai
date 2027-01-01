@@ -1,7 +1,8 @@
 # CodeLens audit-on-PR. Copy this workflow into any repo you want audited and
 # set three repo secrets: CODELENS_API_URL, CODELENS_TOKEN (a JWT from
 # /api/auth/login), CODELENS_PROJECT_ID (the CodeLens project linked to this
-# repo). The audit runs incrementally against the files stored in CodeLens.
+# repo). Until all three are set the audit is skipped, not failed. Login tokens
+# expire after 7 days, so CODELENS_TOKEN has to be refreshed. The audit runs incrementally against the files stored in CodeLens.
 name: CodeLens Audit
 on: [pull_request]
 jobs:
@@ -9,7 +10,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Check configuration
+        id: config
+        env:
+          CODELENS_API: ${{ secrets.CODELENS_API_URL }}
+          CODELENS_TOKEN: ${{ secrets.CODELENS_TOKEN }}
+          CODELENS_PROJECT: ${{ secrets.CODELENS_PROJECT_ID }}
+        run: |
+          if [ -n "$CODELENS_API" ] && [ -n "$CODELENS_TOKEN" ] && [ -n "$CODELENS_PROJECT" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::CodeLens audit skipped: set CODELENS_API_URL, CODELENS_TOKEN and CODELENS_PROJECT_ID to enable it."
+          fi
       - name: Trigger CodeLens audit
+        if: steps.config.outputs.ready == 'true'
         env:
           CODELENS_API: ${{ secrets.CODELENS_API_URL }}
           CODELENS_TOKEN: ${{ secrets.CODELENS_TOKEN }}
@@ -32,6 +47,7 @@ jobs:
           done
           echo "$STATUS" > audit.json
       - name: Comment on PR
+        if: steps.config.outputs.ready == 'true'
         uses: actions/github-script@v7
         with:
           script: |
